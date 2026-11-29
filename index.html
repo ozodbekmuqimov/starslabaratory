@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title> STARSLABARATORY | EduLab 3D — 100+ interaktiv 3D virtual laboratoriya</title>
+<title>STARSLABARATORY 3D — 100+ interaktiv 3D virtual laboratoriya</title>
 <meta name="description" content="Kimyo, fizika, biologiya, texnologiya, tabiiy fan va astronomiya bo‘yicha 3D virtual laboratoriyalar, hodisalar tahlili, bilim testi va virtual daftarcha.">
 <style>
 :root{
@@ -175,7 +175,9 @@ label{display:block;font-size:12px;font-weight:700;color:#4f645c;margin-bottom:5
 .afoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}
 .score b{font-family:var(--mono);color:var(--brand);font-size:18px;font-variant-numeric:tabular-nums}
 .hud{position:absolute;left:12px;top:12px;z-index:4;background:rgba(130,22,16,.95);color:#ffffff;border-radius:10px;padding:9px 13px;display:flex;gap:10px;align-items:center;font-size:13px;flex-wrap:wrap;border:1px solid rgba(255,158,145,.55);box-shadow:0 10px 24px rgba(0,0,0,.38)}
+.hud.ok{background:rgba(6,84,67,.96);border-color:rgba(132,240,206,.55)}
 .hbar{width:96px;height:6px;border-radius:99px;background:rgba(255,255,255,.24);overflow:hidden}.hbar i{display:block;height:100%;width:100%;background:#ffd24d}
+.hud.ok .hbar i{background:#4ef0be}
 .hud .btn{padding:4px 10px;font-size:12px}
 .webgl-warn{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#0e211cf2;color:#ffd0c9;z-index:6}
 .webgl-warn b{display:block;font-size:18px;color:#ffffff;margin-bottom:6px}
@@ -295,7 +297,7 @@ label{display:block;font-size:12px;font-weight:700;color:#4f645c;margin-bottom:5
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v5.2L5.2 16.5A2.2 2.2 0 0 0 7.1 20h9.8a2.2 2.2 0 0 0 1.9-3.5L14 8.2V3"/><path d="M7.5 14h9"/></svg></span>EduLab 3D</div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v5.2L5.2 16.5A2.2 2.2 0 0 0 7.1 20h9.8a2.2 2.2 0 0 0 1.9-3.5L14 8.2V3"/><path d="M7.5 14h9"/></svg></span>STRASLABARATORY 3D</div>
   <div class="spacer"></div>
   <div class="top-actions">
     <span class="status">Offline rejim</span>
@@ -4669,7 +4671,7 @@ function balanceEquation(eq){
 
 /* ---------- 3D dvigatel (three.js + RoomEnvironment + Software GL himoyasi) ---------- */
 let loops=[];
-function stop3d(){loops.forEach(l=>l.dispose());loops=[]}
+function stop3d(){if(typeof cancelPendingCert==="function")cancelPendingCert();loops.forEach(l=>l.dispose());loops=[]}
 function detectSoftwareGL(gl){
  try{
   const d=gl.getExtension("WEBGL_debug_renderer_info");
@@ -5152,6 +5154,7 @@ function build3DLab(){
  };
 
  const incident=(key,icon,title,cause,lesson)=>{
+  if(typeof cancelPendingCert==="function")cancelPendingCert();
   if(fired.has(key))return;fired.add(key);
   if(key==="short"||key==="wire")labAudio.zap();else labAudio.bang();
   pending={key,icon,title,cause,lesson,t:20};
@@ -5241,7 +5244,7 @@ function build3DLab(){
   restoreRuined();
   beaker.visible=true;water.visible=true;cork.visible=false;Tw=20;wl=.8;press=0;broken=false;flameOn=false;spill=false;lysed=false;cell.visible=true;fired.clear();flashL.intensity=0;drip=0;
   if(LAB&&LAB.moreReset)LAB.moreReset();
-  $("#labAlert").classList.add("hidden");$("#labHud").classList.add("hidden");pending=null;resetExtra();
+  $("#labAlert").classList.add("hidden");$("#labHud").classList.add("hidden");pending=null;if(typeof cancelPendingCert==="function")cancelPendingCert();resetExtra();
  };
  const triggerAccident=spec=>{
   const sp=Object.assign({key:"gen_acc",icon:"💥",title:"Tajriba muvaffaqiyatsiz tugadi!",cause:"Parametrlar xavfli chegarada yoki xavfsizlik qoidasi buzildi.",lesson:"Parametrlarni me’yorda saqlang va himoya vositalarini kiying.",sev:"Og‘ir",kind:"blast",x:0,y:1.6,z:0,steps:["Himoya ko‘zoynagi, xalat va qo‘lqop kiying","Jihozlarni to‘g‘ri ulang va chegaraviy qiymatlardan oshmang","Tajribani xavfsiz diapazonda qayta sinab ko‘ring"],q:null},spec||{});
@@ -6238,7 +6241,7 @@ function labPage(){
   +`<div class="lab-filter">${chips.map(c=>`<button type="button" class="filter-chip${c[0]===labFilter?" active":""}" data-f="${c[0]}">${c[1]}</button>`).join("")}</div>`
   +`<div class="lab-grid" id="labGrid"></div>`
   +`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 id="labTitle" style="margin:0"></h2><button type="button" class="btn" id="labResetBtn">↺ Qayta boshlash</button></div>`
-   +`<div class="wswrap"><div class="workspace" id="labWorkspace"></div><div class="ws-toolbar"><span class="ws-hint">Suring · G‘ildirak bilan yaqinlashtiring</span><button type="button" class="ws-btn" id="wsBg">◐ Fon</button><button type="button" class="ws-btn" id="wsReset">⌖ Markaz</button></div><div class="hud hidden" id="labHud"><span>🚨 Baxtsiz hodisa! Xatolik bildirishnomasi <b id="hudT" class="num-tab">20</b> s dan keyin chiqadi</span><div class="hbar"><i id="hudBar"></i></div><button type="button" class="btn" id="hudSkip">Hozir ko‘rish</button></div><div class="alert3d hidden" id="labAlert" role="alertdialog"></div></div>`
+   +`<div class="wswrap"><div class="workspace" id="labWorkspace"></div><div class="ws-toolbar"><span class="ws-hint">Suring · G‘ildirak bilan yaqinlashtiring</span><button type="button" class="ws-btn" id="wsBg">◐ Fon</button><button type="button" class="ws-btn" id="wsReset">⌖ Markaz</button></div><div class="hud hidden" id="labHud"><span>🚨 Baxtsiz hodisa! Xatolik bildirishnomasi <b id="hudT" class="num-tab">20</b> s dan keyin chiqadi</span><div class="hbar"><i id="hudBar"></i></div><button type="button" class="btn" id="hudSkip">Hozir ko‘rish</button></div><div class="hud ok hidden" id="labCertHud"><span>🏅 Tajriba muvaffaqiyatli! Sertifikat <b id="certHudT" class="num-tab">20</b> s dan keyin beriladi</span><div class="hbar"><i id="certHudBar"></i></div><button type="button" class="btn" id="certHudSkip">Hozir olish</button></div><div class="alert3d hidden" id="labAlert" role="alertdialog"></div></div>`
   +`<div class="lab-tabs" role="tablist" style="margin-top:12px">`
   +`<button type="button" class="lab-tab active" data-ltab="ctrl">⚙ Boshqaruv va Jihozlar</button>`
   +`<button type="button" class="lab-tab" data-ltab="theory">📘 Nazariya va Xavfsizlik</button>`
@@ -6409,7 +6412,8 @@ function renderLab(kind){
   if(kind==="otish"){labAudio.drop();toast("🎯 O‘q uchirildi — natijani kuting!");return}
   if(LAB&&LAB.celebrate)LAB.celebrate();
   labAudio.ok();
-  if(typeof awardCertificate==="function")awardCertificate(ex,ev);
+  if(typeof scheduleCertificate==="function")scheduleCertificate(ex,ev);
+  else if(typeof awardCertificate==="function")awardCertificate(ex,ev);
  };
  if(LAB)LAB.show(kind);
  if(kind==="kimyo")$$("[data-tool]").forEach(b=>b.onclick=()=>{
@@ -6815,6 +6819,44 @@ function openCertGallery(){
  ov.onclick=e=>{if(e.target===ov)ov.classList.add("hidden")};
  ov.querySelectorAll("[data-cidx]").forEach(b=>b.onclick=()=>openCertModal(all[+b.dataset.cidx]));
 }
+let certPending=null,certTimer=null;
+function cancelPendingCert(){
+ if(certTimer){clearInterval(certTimer);certTimer=null}
+ certPending=null;
+ const hud=$("#labCertHud");if(hud)hud.classList.add("hidden");
+}
+function finishPendingCert(){
+ if(!certPending)return;
+ const p=certPending;
+ cancelPendingCert();
+ if(labCard!==p.cardSnap)return;
+ if(LAB&&((LAB.isRuined&&LAB.isRuined())||(LAB.hasPending&&LAB.hasPending())))return;
+ awardCertificate(p.ex,p.ev,p.note);
+}
+function scheduleCertificate(ex,ev,customNote){
+ cancelPendingCert();
+ if(LAB&&((LAB.isRuined&&LAB.isRuined())||(LAB.hasPending&&LAB.hasPending())))return;
+ const snapNote=(customNote||($("#labResult")?$("#labResult").textContent:"")).replace(/\s+/g," ").trim();
+ certPending={ex,ev,note:snapNote,cardSnap:labCard,start:Date.now(),dur:20000};
+ const hud=$("#labCertHud"),tEl=$("#certHudT"),bEl=$("#certHudBar"),sk=$("#certHudSkip");
+ if(hud){
+  hud.classList.remove("hidden");
+  if(tEl)tEl.textContent="20";
+  if(bEl)bEl.style.width="100%";
+  if(sk)sk.onclick=finishPendingCert;
+ }
+ toast("🎉 Tajriba muvaffaqiyatli! Stars Laboratoriyasi sertifikati 20 s dan keyin beriladi");
+ certTimer=setInterval(()=>{
+  if(!certPending||labCard!==certPending.cardSnap||!$("#labCertHud")||(LAB&&((LAB.isRuined&&LAB.isRuined())||(LAB.hasPending&&LAB.hasPending())))){
+   cancelPendingCert();return;
+  }
+  const rem=Math.max(0,certPending.dur-(Date.now()-certPending.start));
+  const tEl2=$("#certHudT"),bEl2=$("#certHudBar");
+  if(tEl2)tEl2.textContent=String(Math.ceil(rem/1000));
+  if(bEl2)bEl2.style.width=(rem/certPending.dur*100)+"%";
+  if(rem<=0)finishPendingCert();
+ },120);
+}
 function awardCertificate(ex,ev,customNote){
  const catMap={chem:"Kimyo",phys:"Fizika",tech:"Texnologiya",bio:"Biologiya",earth:"Tabiiy fan",astro:"Astronomiya"};
  const subj=catMap[ex.cat||(labKind==="fizika"?"phys":labKind==="biology"?"bio":labKind==="elektr"?"tech":"chem")]||"Fan";
@@ -6843,7 +6885,7 @@ window.awardCurrentLabCert=msg=>{
  const n=store.get("edulab_notes");
  n.unshift({title:"Lab: "+ex.title,text:msg+"\nXavfsizlik bahosi: "+ev.score+"/100",date:new Date().toLocaleDateString("uz-UZ")});
  store.set("edulab_notes",n.slice(0,100));
- awardCertificate(ex,ev,msg);
+ scheduleCertificate(ex,ev,msg);
 };
 if($("#openCertsBtn"))$("#openCertsBtn").onclick=openCertGallery;
 updateCertBadge();
@@ -6854,7 +6896,7 @@ $("#downloadOffline").onclick=()=>{
  const m=clone.querySelector("#main");if(m)m.innerHTML="";
  const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob(["<!doctype html>\n"+clone.outerHTML],{type:"text/html;charset=utf-8"}));
- a.download="edulab-3d-offline.html";a.click();
+ a.download="starslabaratory-3d-offline.html";a.click();
  toast("Mustaqil offline index.html yuklab olindi ✔");
 };
 $$(".nav").forEach(b=>b.onclick=()=>renderPage(b.dataset.page));
